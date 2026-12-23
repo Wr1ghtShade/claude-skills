@@ -396,12 +396,12 @@ def alternatives(a):
     except Echec as e:
         print(e, file=sys.stderr)
     try:
-        b, _, _ = lire('https://archive.org/wayback/available?url=' + quote(a.url, safe=''), a)
-        c = json.loads(b).get('archived_snapshots', {}).get('closest', {})
-        if c.get('available'):
+        # Dernière copie lisible (code 200) ; l'API « available » peut proposer une copie vide.
+        b, _, _ = lire('https://web.archive.org/cdx/search/cdx?limit=-1&filter=statuscode:200&fl=timestamp,original'
+                       '&output=json&url=' + quote(a.url, safe=''), a)
+        for d, u in json.loads(b)[1:]:
             trouve = True
-            d = c['timestamp']
-            print(f"copie du {d[6:8]}/{d[4:6]}/{d[:4]}\t{c['url'].replace('http://', 'https://', 1)}")
+            print(f'copie du {d[6:8]}/{d[4:6]}/{d[:4]}\thttps://web.archive.org/web/{d}/{u}')
     except (Echec, ValueError) as e:
         print(e, file=sys.stderr)
     if not trouve:

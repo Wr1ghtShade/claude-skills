@@ -11,6 +11,7 @@
     "methodes": ["chrome", "curl_ua", "curl"]
   },
   "sites": {
+    "archive.org": {"methodes": ["curl"]},
     "fnac.com": {"methodes": ["curl_ua"]},
     "darty.com": {"methodes": ["curl_ua"]},
     "idealo.fr": {"methodes": ["curl_ua"]},
