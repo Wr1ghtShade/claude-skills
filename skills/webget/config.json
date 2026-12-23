@@ -16,7 +16,6 @@
     "darty.com": {"methodes": ["curl_ua"]},
     "idealo.fr": {"methodes": ["curl_ua"]},
     "ldlc.com": {"methodes": ["curl"]},
-    "boursorama.com": {"methodes": ["curl"]},
-    "lemonde.fr": {"methodes": ["curl"]}
+    "boursorama.com": {"methodes": ["curl"]}
   }
 }
