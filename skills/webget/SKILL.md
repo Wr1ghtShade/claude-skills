@@ -18,7 +18,9 @@ python3 <dossier du skill>/scripts/webget.py URL --emails             # adresses
 python3 <dossier du skill>/scripts/webget.py URL --alternatives       # llms.txt, flux RSS, plan du site, copie sur archive.org
 ```
 
-`--filtre regex` limite les liens suivis ou téléchargés, `--max N` le nombre de documents (20 par défaut). `--brut` donne tout le texte sans tri, `--max-chars N` change la longueur maximale (25000, 0 = sans limite). `-v` affiche les pauses et les essais, `--frais` ignore le cache, `--oublier hote` lève le repos d'un site.
+`--filtre regex` limite les liens suivis ou téléchargés, `--max N` le nombre de documents (20 par défaut). Sous Windows, remplacer `python3` par `python`.
+
+`--brut` donne tout le texte sans tri, `--max-chars N` change la longueur maximale (25000, 0 = sans limite). `-v` affiche les pauses et les essais, `--frais` ignore le cache, `--oublier hote` lève le repos d'un site.
 Codes de sortie : 0 réussi, 1 échec, 2 captcha, 3 site au repos ou quota horaire atteint, 4 commande incorrecte.
 
 ## Ce que fait l'outil
@@ -80,6 +82,13 @@ Sans eux, l'outil fonctionne mais rend le texte entier de la page, ou ne lit pas
 ```bash
 python3 -m venv ~/.local/share/webget/venv && ~/.local/share/webget/venv/bin/pip install trafilatura
 sudo apt install poppler-utils tesseract-ocr tesseract-ocr-fra
+```
+
+Sous Windows (PowerShell) :
+
+```powershell
+python -m venv "$HOME\.local\share\webget\venv"
+& "$HOME\.local\share\webget\venv\Scripts\pip" install trafilatura pypdf
 ```
 
 Après une modification du script, lancer les tests : `python3 -m unittest discover -s tests`.

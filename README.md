@@ -17,10 +17,10 @@
   <img src="images/webget-logo-clair.svg" alt="webget" width="420">
 </picture>
 
-![Version](https://img.shields.io/badge/webget-1.0.0-0e8074)
+![Version](https://img.shields.io/badge/webget-1.1.0-0e8074)
 ![Python](https://img.shields.io/badge/python-3.11+-0e8074)
-![Système](https://img.shields.io/badge/système-Linux-0e8074)
-![Tests](https://img.shields.io/badge/tests-20-0e8074)
+![Système](https://img.shields.io/badge/système-Linux%20%7C%20Windows-0e8074)
+[![Tests](https://github.com/Wr1ghtShade/claude-skills/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Wr1ghtShade/claude-skills/actions/workflows/tests.yml)
 
 </div>
 
@@ -43,12 +43,14 @@ L'idée n'est pas de forcer une protection, mais de ne pas la déclencher : un v
 
 ### Installation
 
+#### Linux (Debian, Raspberry Pi OS)
+
 ```bash
 git clone https://github.com/Wr1ghtShade/claude-skills.git
 mkdir -p ~/.claude/skills
 cp -r claude-skills/skills/webget ~/.claude/skills/
 
-# Nécessaires (Debian, Raspberry Pi OS)
+# Nécessaires
 sudo apt install python3 python3-venv curl chromium
 
 # Facultatifs : texte plus propre, lecture des PDF
@@ -57,11 +59,39 @@ python3 -m venv ~/.local/share/webget/venv
 sudo apt install poppler-utils tesseract-ocr tesseract-ocr-fra
 ```
 
-Claude utilise ensuite le skill de lui-même. Il suffit de demander, par exemple :
+#### Windows (PowerShell)
+
+Edge et `curl` sont déjà fournis avec Windows 10 et 11.
+
+```powershell
+# Nécessaires, puis rouvrir PowerShell
+winget install Python.Python.3.12
+winget install Git.Git
+
+git clone https://github.com/Wr1ghtShade/claude-skills.git
+New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
+Copy-Item -Recurse -Force claude-skills\skills\webget "$HOME\.claude\skills\"
+
+# Facultatifs : texte plus propre, lecture des PDF
+python -m venv "$HOME\.local\share\webget\venv"
+& "$HOME\.local\share\webget\venv\Scripts\pip" install trafilatura pypdf
+```
+
+Pour essayer :
+
+```powershell
+python "$HOME\.claude\skills\webget\scripts\webget.py" https://cyber.gouv.fr/publications -v
+```
+
+#### Ensuite
+
+Claude utilise le skill de lui-même. Il suffit de demander, par exemple :
 
 > Récupère le guide Wi-Fi de l'ANSSI en PDF
 
 ### Utilisation directe
+
+Sous Windows, écris `python` au lieu de `python3`.
 
 ```bash
 cd ~/.claude/skills/webget/scripts

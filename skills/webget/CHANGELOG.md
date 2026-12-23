@@ -2,6 +2,13 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/), versions selon [SemVer](https://semver.org/lang/fr/).
 
+## [1.1.0] - 2026-12-24
+
+### Ajouté
+- Compatibilité Windows, avec Edge ou Chrome.
+- Lecture des PDF sans programme externe grâce à `pypdf` (facultatif, sans les documents scannés).
+- Tests lancés à chaque envoi sous Windows et Linux, avec un vrai navigateur.
+
 ## [1.0.0] - 2026-12-23
 
 ### Ajouté
