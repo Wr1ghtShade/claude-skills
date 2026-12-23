@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 300" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="15" role="img" aria-label="Fonctionnement de webget">
+<defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8b949e"/></marker></defs>
+<rect width="860" height="300" rx="14" fill="#161b22"/>
+<rect x="30" y="50" width="170" height="64" rx="10" fill="#0d1117" stroke="#378ADD" stroke-width="2"/><text x="115" y="78" text-anchor="middle" fill="#f0f6fc" font-weight="600">Adresse</text><text x="115" y="98" text-anchor="middle" fill="#9da7b3" font-size="12">pistage retiré</text>
+<rect x="240" y="50" width="170" height="64" rx="10" fill="#0d1117" stroke="#378ADD" stroke-width="2"/><text x="325" y="78" text-anchor="middle" fill="#f0f6fc" font-weight="600">Cache</text><text x="325" y="98" text-anchor="middle" fill="#9da7b3" font-size="12">déjà lue récemment ?</text>
+<rect x="450" y="50" width="170" height="64" rx="10" fill="#0d1117" stroke="#EF9F27" stroke-width="2"/><text x="535" y="78" text-anchor="middle" fill="#f0f6fc" font-weight="600">Pause aléatoire</text><text x="535" y="98" text-anchor="middle" fill="#9da7b3" font-size="12">puis lecture de la page</text>
+<rect x="660" y="50" width="170" height="64" rx="10" fill="#0d1117" stroke="#1D9E75" stroke-width="2"/><text x="745" y="78" text-anchor="middle" fill="#f0f6fc" font-weight="600">Texte propre</text><text x="745" y="98" text-anchor="middle" fill="#9da7b3" font-size="12">avec les alertes</text>
+<rect x="450" y="190" width="170" height="64" rx="10" fill="#0d1117" stroke="#E24B4A" stroke-width="2"/><text x="535" y="218" text-anchor="middle" fill="#f0f6fc" font-weight="600">Repos du site</text><text x="535" y="238" text-anchor="middle" fill="#9da7b3" font-size="12">il n&#x27;est plus sollicité</text>
+<rect x="660" y="190" width="170" height="64" rx="10" fill="#0d1117" stroke="#EF9F27" stroke-width="2"/><text x="745" y="218" text-anchor="middle" fill="#f0f6fc" font-weight="600">Copie archivée</text><text x="745" y="238" text-anchor="middle" fill="#9da7b3" font-size="12">archive.org, avec sa date</text>
+<path d="M200 82H236" fill="none" stroke="#8b949e" stroke-width="2" marker-end="url(#f)"/>
+<path d="M410 82H446" fill="none" stroke="#8b949e" stroke-width="2" marker-end="url(#f)"/>
+<text x="428" y="72" text-anchor="middle" fill="#9da7b3" font-size="12">non</text>
+<path d="M620 82H656" fill="none" stroke="#8b949e" stroke-width="2" marker-end="url(#f)"/>
+<text x="638" y="72" text-anchor="middle" fill="#9da7b3" font-size="12">lue</text>
+<path d="M325 50V24H745V46" fill="none" stroke="#8b949e" stroke-width="2" marker-end="url(#f)"/>
+<text x="535" y="18" text-anchor="middle" fill="#9da7b3" font-size="12">oui</text>
+<path d="M535 114V186" fill="none" stroke="#8b949e" stroke-width="2" marker-end="url(#f)"/>
+<text x="545" y="155" text-anchor="start" fill="#9da7b3" font-size="12">captcha ou refus</text>
+<path d="M620 222H656" fill="none" stroke="#8b949e" stroke-width="2" marker-end="url(#f)"/>
+<path d="M745 190V118" fill="none" stroke="#8b949e" stroke-width="2" marker-end="url(#f)"/>
+</svg>

@@ -30,19 +30,7 @@ L'idée n'est pas de forcer une protection, mais de ne pas la déclencher : un v
 
 ### Comment ça marche
 
-```mermaid
-flowchart TD
-    A[Adresse demandée] --> B{Déjà en cache ?}
-    B -- oui --> Z[Texte propre + alertes]
-    B -- non --> C{Site au repos ?}
-    C -- non --> D[Pause aléatoire]
-    D --> E[Navigateur, puis requête simple]
-    E -- lu --> Z
-    E -- captcha ou refus --> F[Repos du site]
-    C -- oui --> G[Copie archive.org datée]
-    F --> G
-    G --> Z
-```
+<p align="center"><img src="images/webget.svg" alt="Adresse, cache, pause aléatoire, lecture, puis texte propre ; en cas de refus : repos du site et copie archivée" width="860"></p>
 
 ### Installation
 
