@@ -1,19 +1,28 @@
 <div align="center">
 
-# 🧰 claude-skills
+# claude-skills
 
 **Des skills pour [Claude Code](https://claude.com/claude-code), simples et testés.**
-
-![Version](https://img.shields.io/badge/webget-1.0.0-1D9E75)
-![Python](https://img.shields.io/badge/python-3.11+-378ADD)
-![Système](https://img.shields.io/badge/système-Linux-EF9F27)
-![Tests](https://img.shields.io/badge/tests-20-1D9E75)
 
 </div>
 
 ---
 
-## 🌐 webget
+## webget
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/webget-logo-sombre.svg">
+  <img src="images/webget-logo-clair.svg" alt="webget" width="420">
+</picture>
+
+![Version](https://img.shields.io/badge/webget-1.0.0-0e8074)
+![Python](https://img.shields.io/badge/python-3.11+-0e8074)
+![Système](https://img.shields.io/badge/système-Linux-0e8074)
+![Tests](https://img.shields.io/badge/tests-20-0e8074)
+
+</div>
 
 Lire une page web, parcourir un site ou télécharger des documents publics **sans se faire bloquer**.
 
@@ -30,7 +39,7 @@ L'idée n'est pas de forcer une protection, mais de ne pas la déclencher : un v
 
 ### Comment ça marche
 
-<p align="center"><img src="images/webget.svg" alt="Adresse, cache, pause aléatoire, lecture, puis texte propre ; en cas de refus : repos du site et copie archivée" width="860"></p>
+<p align="center"><img src="images/webget-schema.svg" alt="Adresse, cache, pause aléatoire, lecture, puis texte propre ; en cas de refus : repos du site et copie archivée" width="860"></p>
 
 ### Installation
 
