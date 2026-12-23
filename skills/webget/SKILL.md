@@ -1,6 +1,6 @@
 ---
 name: webget
-description: Lire une page web, parcourir un site ou télécharger un document public sans se faire bloquer, en gardant une bonne réputation (rythme lent et aléatoire, navigateur cohérent, repos après un refus). À utiliser quand une requête simple est refusée (403, « Just a moment », « Verifying... », page vide, contenu en JavaScript) et dès qu'il faut lire plusieurs pages d'un même site. Ne contourne pas les captchas.
+description: Lire une page web, parcourir un site, télécharger des documents publics, relever les adresses e-mail de contact d'un site ou trouver une source alternative sans se faire bloquer, en gardant une bonne réputation (rythme lent et aléatoire, navigateur cohérent, repos après un refus). À utiliser quand une requête simple est refusée (403, « Just a moment », « Verifying... », page vide, contenu en JavaScript) et dès qu'il faut lire plusieurs pages d'un même site. Ne contourne pas les captchas.
 ---
 
 # webget
@@ -11,10 +11,14 @@ Le but n'est pas de forcer une protection mais de ne pas la déclencher : un vis
 python3 <dossier du skill>/scripts/webget.py URL             # texte de la page
 python3 <dossier du skill>/scripts/webget.py URL --html      # HTML, pour les liens et les données
 python3 <dossier du skill>/scripts/webget.py URL -o doc.pdf  # enregistre le fichier
+python3 <dossier du skill>/scripts/webget.py URL --parcourir 10       # cette page et les suivantes du même site (30 au plus)
+python3 <dossier du skill>/scripts/webget.py URL --documents dossier  # documents liés à la page (PDF, Word, Excel, ZIP...)
+python3 <dossier du skill>/scripts/webget.py URL --emails             # adresses de contact affichées, avec leur page
+python3 <dossier du skill>/scripts/webget.py URL --alternatives       # flux RSS, plan du site, copie sur archive.org
 ```
 
-`-v` affiche les pauses et les essais, `--frais` ignore le cache, `--oublier hote` lève le repos d'un site.
-Codes de sortie : 0 réussi, 1 échec, 2 captcha, 3 site au repos ou quota horaire atteint.
+`--filtre regex` limite les liens suivis ou téléchargés, `--max N` le nombre de documents (20 par défaut). `-v` affiche les pauses et les essais, `--frais` ignore le cache, `--oublier hote` lève le repos d'un site.
+Codes de sortie : 0 réussi, 1 échec, 2 captcha, 3 site au repos ou quota horaire atteint, 4 commande incorrecte.
 
 ## Ce que fait l'outil
 
@@ -30,6 +34,18 @@ Codes de sortie : 0 réussi, 1 échec, 2 captcha, 3 site au repos ou quota horai
 3. **Une page à la fois** sur un même site. Les pauses sont voulues : ne pas les raccourcir pour gagner du temps, et prévoir un délai de commande assez long (ou une tâche de fond) pour une série de pages.
 4. **Vérifier le contenu reçu.** Un code 0 veut dire que la page contient du texte, pas que l'information cherchée y est.
 5. **Codes 1, 2 et 3 : ne pas relancer.** Dire ce qui s'est passé, puis proposer une autre source ou demander à l'utilisateur d'ouvrir la page et d'envoyer le fichier ou une capture. `--oublier` seulement s'il le demande.
+6. **Site bloqué** : essayer `--alternatives`. Une copie archivée peut être ancienne : donner sa date avec l'information.
+
+`--parcourir` respecte `robots.txt` et s'arrête au premier refus. Compter environ 10 secondes par page.
+
+## Adresses e-mail
+
+`--emails` lit la page, puis au plus trois pages de contact ou de mentions légales du même site. Ni les pages ni les adresses ne sont enregistrées par l'outil.
+
+- Pour trouver un contact professionnel, un site à la fois. Pas de collecte en masse.
+- Ne pas créer de fichier d'adresses, ni les noter en mémoire, sauf demande explicite.
+- Préférer les adresses génériques (contact@, info@). Pour une adresse nominative, le RGPD s'applique : message en rapport avec le métier, origine de l'adresse indiquée, refus simple et respecté. Pas de prospection de particuliers sans leur accord.
+- Ne pas deviner d'adresse à partir d'un nom : donner seulement ce qui est affiché.
 
 ## Réglages
 
