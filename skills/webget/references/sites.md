@@ -1,16 +1,17 @@
 # Résultats par site
 
-Relevé du 23 décembre 2026, une page par méthode, depuis une connexion en France. Les protections changent souvent : c'est un point de départ, pas une garantie.
+Relevé du 23 décembre 2026, depuis une connexion en France, avec très peu de requêtes par site. Les protections changent souvent : c'est un point de départ, pas une garantie.
 
 | Résultat | Sites |
 |---|---|
 | Toutes les méthodes passent | LDLC, Boursorama, Le Monde |
-| curl avec user agent de Chrome | Fnac, Darty, Cdiscount, Idealo, LinkedIn (page publique d'entreprise), Canon |
-| curl sans déguisement | Google Finance (page d'un titre), w3.org |
-| Chromium avec user agent ordinaire | Amazon, Booking, Doctolib, PagesJaunes, Stack Overflow, Google Finance |
-| Captcha | Leboncoin, SeLoger, Tripadvisor, Reddit |
+| `chrome` | Google Finance, Amazon, Cdiscount, Booking, PagesJaunes, Canon, Doctolib, Stack Overflow, LinkedIn (page publique d'entreprise) |
+| `curl_ua` seulement | Fnac, Darty, Idealo |
+| Captcha dès la première page | Leboncoin, SeLoger, Tripadvisor, Reddit |
 | Vérification Cloudflare non passée | Légifrance |
 | Page de consentement | YouTube |
+
+Un navigateur qui se présente sous un faux système n'a pas mieux réussi qu'un navigateur cohérent.
 
 ## Alternatives
 

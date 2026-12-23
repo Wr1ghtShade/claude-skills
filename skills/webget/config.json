@@ -1,0 +1,20 @@
+{
+  "defaut": {
+    "pause": [4, 12],
+    "pause_longue": [25, 70],
+    "chance_pause_longue": 0.12,
+    "max_par_heure": 40,
+    "repos_captcha_h": 12,
+    "repos_refus_h": 1,
+    "cache_min": 60,
+    "methodes": ["chrome", "curl_ua", "curl"]
+  },
+  "sites": {
+    "fnac.com": {"methodes": ["curl_ua"]},
+    "darty.com": {"methodes": ["curl_ua"]},
+    "idealo.fr": {"methodes": ["curl_ua"]},
+    "ldlc.com": {"methodes": ["curl"]},
+    "boursorama.com": {"methodes": ["curl"]},
+    "lemonde.fr": {"methodes": ["curl"]}
+  }
+}

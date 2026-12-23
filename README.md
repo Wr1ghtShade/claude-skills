@@ -4,7 +4,7 @@ Skills pour Claude Code.
 
 | Skill | Rôle |
 |---|---|
-| [webget](skills/webget/SKILL.md) | Lire une page ou télécharger un document public quand une requête simple est refusée. Ne contourne pas les captchas. |
+| [webget](skills/webget/SKILL.md) | Lire des pages ou des documents publics sans se faire bloquer : rythme aléatoire, navigateur cohérent, repos après un refus, réglages par site. Ne contourne pas les captchas. |
 
 ## Installation
 
