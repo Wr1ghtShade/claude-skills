@@ -4,9 +4,10 @@
     "pause_longue": [25, 70],
     "chance_pause_longue": 0.12,
     "max_par_heure": 40,
-    "repos_captcha_h": 12,
+    "repos_captcha_min": [15, 60, 720],
     "repos_refus_h": 1,
     "cache_min": 60,
+    "fenetre": [1920, 1080],
     "methodes": ["chrome", "curl_ua", "curl"]
   },
   "sites": {

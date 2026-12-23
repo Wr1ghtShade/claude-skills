@@ -69,7 +69,7 @@ def texte(t):
     return '\n'.join(l for l in (re.sub(r'\s+', ' ', x).strip() for x in t.split('\n')) if l)
 
 
-def essai(m, url, dossier):
+def essai(m, url, dossier, fenetre):
     """Renvoie (contenu, type, état) ; état vaut 'ok' si la page est exploitable."""
     f = os.path.join(dossier, m)
     if m.startswith('curl'):
@@ -83,7 +83,7 @@ def essai(m, url, dossier):
         if not NAVIGATEUR:
             return b'', '', 'Chromium absent'
         # Profil conservé : le site retrouve ses cookies d'une visite à l'autre.
-        c = [NAVIGATEUR, '--headless=new', '--disable-gpu', '--lang=fr-FR', '--window-size=1366,900',
+        c = [NAVIGATEUR, '--headless=new', '--disable-gpu', '--lang=fr-FR', '--window-size={},{}'.format(*fenetre),
              '--user-data-dir=' + os.path.join(CACHE, 'profil'), '--user-agent=' + user_agent(),
              '--virtual-time-budget=15000', '--dump-dom']
         if os.geteuid() == 0:
@@ -134,7 +134,7 @@ def recuperer(url, hote, r, frais, log):
 
     reste = e.get('repos', 0) - time.time()
     if reste > 0:
-        stop(3, f"au repos après un refus, encore {reste / 3600:.1f} h (--oublier {hote} pour lever)")
+        stop(3, f"au repos après un refus, encore {reste / 60:.0f} min (--oublier {hote} pour lever)")
     methodes = sorted(r['methodes'], key=lambda m: m != e.get('methode'))
     if DOCUMENT.search(urlparse(url).path):
         methodes = [m for m in methodes if m != 'chrome'] or ['curl']
@@ -152,7 +152,7 @@ def recuperer(url, hote, r, frais, log):
                 time.sleep(attente)
         dossier = tempfile.mkdtemp(prefix='webget')
         try:
-            b, typ, etat = essai(m, url, dossier)
+            b, typ, etat = essai(m, url, dossier, r['fenetre'])
         finally:
             shutil.rmtree(dossier, ignore_errors=True)
         e['visites'] = visites + [time.time()]
@@ -160,13 +160,18 @@ def recuperer(url, hote, r, frais, log):
         log(etats[-1])
         if etat == 'ok':
             e['methode'] = m
+            e['captchas'] = 0
             enregistrer()
             with open(cle, 'wb') as fh:
                 fh.write(typ.replace('\n', ' ').encode() + b'\n' + b)
             return b, typ, m
         if etat == 'captcha':
-            e['repos'] = time.time() + r['repos_captcha_h'] * 3600
-            stop(2, f"captcha, site mis au repos {r['repos_captcha_h']} h")
+            # Repos de plus en plus long tant que le site continue de demander un captcha.
+            paliers = r['repos_captcha_min']
+            minutes = paliers[min(e.get('captchas', 0), len(paliers) - 1)]
+            e['captchas'] = e.get('captchas', 0) + 1
+            e['repos'] = time.time() + minutes * 60
+            stop(2, f'captcha, site mis au repos {minutes} min')
         if etat == 'http 429':
             break  # le site demande explicitement de ralentir
     if any(x.endswith(REFUS) for x in etats):
