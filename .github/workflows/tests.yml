@@ -26,6 +26,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Autoriser le bac à sable de Chromium
+        if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Navigateur utilisé
+        working-directory: depot/skills/webget/scripts
+        run: python -c "import webget;print('::notice::'+str(webget.NAVIGATEUR)+' | '+webget.user_agent())"
       - &tests
         name: Tests
         working-directory: depot/skills/webget
