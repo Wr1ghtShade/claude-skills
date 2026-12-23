@@ -2,6 +2,9 @@ name: tests
 on: [push, pull_request]
 permissions:
   contents: read
+defaults:
+  run:
+    shell: bash
 jobs:
   webget:
     strategy:
@@ -10,14 +13,29 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
+    env:
+      PYTHONUTF8: '1'
     steps:
-      - uses: actions/checkout@v4
+      # actions/checkout@v4 ne lit pas les dépôts au format SHA-256
+      - name: Récupérer le dépôt
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          git clone -q "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" depot
+          cd depot && git fetch -q origin "$REF" && git checkout -q FETCH_HEAD
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m unittest discover -s tests -v
-        working-directory: skills/webget
-      - run: python -m pip install trafilatura pypdf
-      - name: Avec les modules facultatifs
-        run: python -m unittest discover -s tests
-        working-directory: skills/webget
+      - &tests
+        name: Tests
+        working-directory: depot/skills/webget
+        run: |
+          python -W ignore -m unittest discover -s tests > sortie.txt 2>&1 && code=0 || code=$?
+          cat sortie.txt
+          if [ $code -ne 0 ]; then
+            python -c "t=open('sortie.txt',encoding='utf-8',errors='replace').read()[-6000:];print('::error::'+t.replace('%','%25').replace('\r','').replace('\n','%0A'))"
+          fi
+          exit $code
+      - name: Modules facultatifs
+        run: python -m pip install -q trafilatura pypdf
+      - *tests
