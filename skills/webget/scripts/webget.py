@@ -15,7 +15,8 @@ Codes de sortie : 0 réussi, 1 échec, 2 captcha, 3 site au repos ou quota horai
 4 commande incorrecte.
 """
 import argparse
-import fcntl
+import contextlib
+import glob
 import hashlib
 import html
 import ipaddress
@@ -35,12 +36,34 @@ from html.parser import HTMLParser
 from urllib.parse import parse_qsl, quote, unquote, urldefrag, urlencode, urljoin, urlparse
 from urllib.robotparser import RobotFileParser
 
-VERSION = '1.0.0'
+try:
+    import fcntl
+except ImportError:  # Windows
+    fcntl = None
+    import msvcrt
+
+VERSION = '1.1.0'
+WINDOWS = sys.platform == 'win32'
 VENV = os.path.expanduser('~/.local/share/webget/venv')
 CACHE = os.path.expanduser('~/.cache/webget')
 CONFIGS = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'config.json'),
            os.path.expanduser('~/.config/webget/config.json')]
-NAVIGATEUR = next((p for p in map(shutil.which, ('chromium', 'chromium-browser', 'google-chrome', 'chrome')) if p), None)
+
+
+def trouver_navigateur():
+    """Chromium ou Chrome sous Linux et macOS, Edge ou Chrome sous Windows."""
+    if WINDOWS:
+        racines = [os.environ.get(v) for v in ('ProgramFiles(x86)', 'ProgramFiles', 'LOCALAPPDATA')]
+        chemins = [os.path.join(x, *p) for p in (('Microsoft', 'Edge', 'Application', 'msedge.exe'),
+                                                 ('Google', 'Chrome', 'Application', 'chrome.exe')) for x in racines if x]
+    else:
+        chemins = [shutil.which(n) for n in ('chromium', 'chromium-browser', 'google-chrome', 'chrome')]
+        chemins += ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+                    '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge']
+    return next((p for p in chemins if p and os.path.exists(p)), None)
+
+
+NAVIGATEUR = trouver_navigateur()
 DOCUMENT = re.compile(r'\.(pdf|zip|docx?|xlsx?|pptx?|odt|ods|csv|txt|md|ya?ml|toml|json|xml|rss|epub|jpe?g|png|webp|mp[34])$', re.I)
 CAPTCHA = re.compile(r'captcha-delivery|px-captcha|Prove your humanity|validateCaptcha', re.I)
 BLOCAGE = re.compile(r'Just a moment|Client Challenge|JavaScript is disabled|Enable JavaScript|Verify you are human|Verifying\.\.\.|Access Denied|Accès bloqué|Please enable JS|'
@@ -149,13 +172,51 @@ def reglages(hote):
     return r
 
 
+def version_navigateur():
+    """Version majeure du navigateur installé."""
+    if not NAVIGATEUR:
+        return '143'
+    if WINDOWS:  # « --version » ouvrirait une fenêtre : la version est le nom d'un dossier voisin
+        noms = [os.path.basename(p) for p in glob.glob(os.path.join(glob.escape(os.path.dirname(NAVIGATEUR)), '*.*.*.*'))]
+        versions = [int(n.split('.')[0]) for n in noms if re.fullmatch(r'[\d.]+', n)]
+        return str(max(versions, default=143))
+    m = re.search(r'(\d+)\.', subprocess.run([NAVIGATEUR, '--version'], capture_output=True, text=True).stdout)
+    return m.group(1) if m else '143'
+
+
 def user_agent():
     """User agent ordinaire, avec la vraie version du navigateur installé et le vrai système."""
-    v = subprocess.run([NAVIGATEUR, '--version'], capture_output=True, text=True).stdout if NAVIGATEUR else ''
-    m = re.search(r'(\d+)\.', v)
-    systeme = 'Macintosh; Intel Mac OS X 10_15_7' if sys.platform == 'darwin' else 'X11; Linux x86_64'
-    return (f'Mozilla/5.0 ({systeme}) AppleWebKit/537.36 (KHTML, like Gecko) '
-            f'Chrome/{m.group(1) if m else 143}.0.0.0 Safari/537.36')
+    v = version_navigateur()
+    systeme = {'win32': 'Windows NT 10.0; Win64; x64', 'darwin': 'Macintosh; Intel Mac OS X 10_15_7'}.get(sys.platform, 'X11; Linux x86_64')
+    edge = f' Edg/{v}.0.0.0' if 'edge' in (NAVIGATEUR or '').lower() else ''
+    return f'Mozilla/5.0 ({systeme}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{v}.0.0.0 Safari/537.36{edge}'
+
+
+@contextlib.contextmanager
+def verrou(chemin):
+    """Attend son tour si un autre webget utilise la même ressource."""
+    with open(chemin, 'a+') as v:
+        if fcntl:
+            fcntl.flock(v, fcntl.LOCK_EX)
+            yield
+            return
+        while True:
+            try:
+                v.seek(0)
+                msvcrt.locking(v.fileno(), msvcrt.LK_NBLCK, 1)
+                break
+            except OSError:
+                time.sleep(0.5)
+        try:
+            yield
+        finally:
+            v.seek(0)
+            msvcrt.locking(v.fileno(), msvcrt.LK_UNLCK, 1)
+
+
+def commande(c, delai=None):
+    """Sortie d'un programme, en UTF-8 quel que soit le système."""
+    return subprocess.run(c, capture_output=True, timeout=delai).stdout.decode('utf8', 'ignore')
 
 
 def texte(t):
@@ -199,12 +260,13 @@ def telecharger(m, url, dossier, fenetre):
     f = os.path.join(dossier, m)
     if m.startswith('curl'):
         fe = f + '.entetes'
-        c = ['curl', '-sSL', '-D', fe, '--compressed', '--proto', '=http,https', '--proto-redir', '=http,https',
+        c = ['curl', '-sSL', '-D', fe, '--proto', '=http,https', '--proto-redir', '=http,https',
              '-m', '60', '-H', 'Accept-Language: fr-FR,fr;q=0.9', '-o', f, '-w', '%{http_code} %{content_type}']
+        if 'libz' in commande(['curl', '--version']):  # absent de certaines versions livrées avec Windows
+            c.append('--compressed')
         if m == 'curl_ua':
             c += ['-A', user_agent()]
-        r = subprocess.run(c + ['--', url], capture_output=True, text=True)
-        code, _, typ = r.stdout.partition(' ')
+        code, _, typ = commande(c + ['--', url]).partition(' ')
         with open(fe, encoding='latin-1') if os.path.exists(fe) else open(os.devnull) as fh:
             delai = delai_demande(fh.read())
     else:
@@ -214,10 +276,9 @@ def telecharger(m, url, dossier, fenetre):
         c = [NAVIGATEUR, '--headless=new', '--disable-gpu', '--lang=fr-FR', '--window-size={},{}'.format(*fenetre),
              '--user-data-dir=' + os.path.join(CACHE, 'profil'), '--user-agent=' + user_agent(),
              '--virtual-time-budget=15000', '--dump-dom']
-        if os.geteuid() == 0:
+        if hasattr(os, 'geteuid') and os.geteuid() == 0:
             c.append('--no-sandbox')  # Chromium refuse de démarrer en root sans cette option
-        with open(f, 'wb') as s, open(os.path.join(CACHE, 'profil.verrou'), 'w') as v:
-            fcntl.flock(v, fcntl.LOCK_EX)
+        with open(f, 'wb') as s, verrou(os.path.join(CACHE, 'profil.verrou')):
             try:
                 subprocess.run(c + [url], stdout=s, stderr=subprocess.DEVNULL, timeout=60)
             except subprocess.TimeoutExpired:
@@ -256,7 +317,7 @@ def recuperer(url, hote, r, frais, conserver, log):
         with open(cle, 'rb') as fh:
             typ, _, code = fh.readline().decode().strip().partition('\t')
             return Page(fh.read(), typ, 'cache', int(code) if code else None)
-    fetat = os.path.join(CACHE, 'sites', hote + '.json')
+    fetat = os.path.join(CACHE, 'sites', hote.replace(':', '_') + '.json')
     e = lire_json(fetat, {})
 
     def enregistrer():
@@ -328,8 +389,7 @@ def recuperer(url, hote, r, frais, conserver, log):
 def lire(url, a, conserver=True):
     """Récupère une adresse. Un verrou par site : deux webget lancés ensemble passent l'un après l'autre."""
     hote = urlparse(url).hostname
-    with open(os.path.join(CACHE, 'sites', hote + '.verrou'), 'w') as v:
-        fcntl.flock(v, fcntl.LOCK_EX)
+    with verrou(os.path.join(CACHE, 'sites', hote.replace(':', '_') + '.verrou')):
         return recuperer(url, hote, reglages(hote), a.frais, conserver,
                          lambda s: a.v and print(s, file=sys.stderr))
 
@@ -379,21 +439,28 @@ def extraire(t, url, brut=False):
 def texte_pdf(b):
     """Texte d'un PDF ; reconnaissance de caractères sur les 10 premières pages s'il est scanné."""
     if not shutil.which('pdftotext'):
-        raise Echec(1, 'pdftotext absent (paquet poppler-utils) : relancer avec -o fichier')
+        try:
+            import io
+            import pypdf
+            t = '\n'.join(p.extract_text() or '' for p in pypdf.PdfReader(io.BytesIO(b)).pages)
+        except ImportError:
+            raise Echec(1, 'lecture des PDF non installée (pypdf ou poppler) : relancer avec -o fichier') from None
+        except Exception as e:
+            raise Echec(1, f'PDF illisible ({type(e).__name__}) : relancer avec -o fichier') from None
+        return t, [] if t.strip() else ['PDF sans texte, sans doute scanné : installer poppler et tesseract pour le lire']
     with tempfile.TemporaryDirectory(prefix='webget') as d:
         f = os.path.join(d, 'x.pdf')
         with open(f, 'wb') as fh:
             fh.write(b)
-        t = subprocess.run(['pdftotext', '-layout', f, '-'], capture_output=True, timeout=120).stdout.decode('utf8', 'ignore')
+        t = commande(['pdftotext', '-layout', '-enc', 'UTF-8', f, '-'], 120)
         if len(t.strip()) >= 50 * max(1, t.count('\f')):
             return t, []
         if not (shutil.which('tesseract') and shutil.which('pdftoppm')):
             return t, ['PDF scanné : installer tesseract-ocr pour le lire']
         subprocess.run(['pdftoppm', '-r', '200', '-l', '10', '-png', f, os.path.join(d, 'p')], capture_output=True, timeout=300)
-        langues = subprocess.run(['tesseract', '--list-langs'], capture_output=True, text=True).stdout.split()
+        langues = commande(['tesseract', '--list-langs']).split()
         lang = '+'.join(x for x in ('fra', 'eng') if x in langues) or 'eng'
-        pages = [subprocess.run(['tesseract', os.path.join(d, p), '-', '-l', lang], capture_output=True, timeout=300)
-                 .stdout.decode('utf8', 'ignore') for p in sorted(os.listdir(d)) if p.endswith('.png')]
+        pages = [commande(['tesseract', os.path.join(d, p), '-', '-l', lang], 300) for p in sorted(os.listdir(d)) if p.endswith('.png')]
         return '\n'.join(pages), ['PDF scanné : texte reconnu automatiquement, 10 premières pages au plus, erreurs possibles']
 
 
@@ -660,8 +727,13 @@ def main():
 
 if __name__ == '__main__':
     # Les modules facultatifs (trafilatura) peuvent être installés dans un environnement réservé à l'outil.
-    python_venv = os.path.join(VENV, 'bin', 'python')
+    python_venv = os.path.join(VENV, *(('Scripts', 'python.exe') if WINDOWS else ('bin', 'python')))
     if 'WEBGET_VENV' not in os.environ and os.path.exists(python_venv):
         os.environ['WEBGET_VENV'] = '1'  # une seule relance
-        os.execv(python_venv, [python_venv, os.path.abspath(__file__)] + sys.argv[1:])
+        suite = [python_venv, os.path.abspath(__file__)] + sys.argv[1:]
+        if WINDOWS:  # os.execv y rendrait la main avant la fin
+            sys.exit(subprocess.call(suite))
+        os.execv(python_venv, suite)
+    for flux in (sys.stdout, sys.stderr):
+        flux.reconfigure(encoding='utf-8', errors='replace')
     main()
